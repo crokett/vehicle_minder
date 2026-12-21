@@ -16,3 +16,14 @@ You also have a drop down of maintnenace items to select from so that you know w
 You can modify an existing service record and update the milage. NOTE: You cannot set a usage metric (miles, kilometer or hours) that is more than the current vehicle mileage.  So if your vehicle current mileage in Vehicle Minder is 125,000 miles and you added a service record and performed service at 126,000 miles and want to update the service record to that mileage you must update the mileage on the vehicle first. 
  
 ![Update Service Record](img/updateservicerecord.png)
+
+### Service Cost Totals
+You can calculate total service costs for a vehicle by clicking the "Total Service Costs" button on the vehicle detail view.  This opens a filter dialog where you can filter by start date, end date and keyword. All fields are optional.  Leaving all fields blank totals the entire service history.
+
+![Update Service Record](img/servicecosttotal.png)
+
+### Exporting Service Records
+
+You can export service records for a vehicle by clicking the "Export" button on the vehicle detail view.  This opens a filter dialog where you can filter by start date, end date and keyword. All fields are optional.  Leaving all fields blank exports the entire service history.  Service records are exported as a CSV so the data can be imported into other programs.  
+
+![Update Service Record](img/servicecostexport.png)
