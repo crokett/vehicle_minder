@@ -25,7 +25,7 @@ const MAINTENANCE_ITEMS = [
 ];
 */
 
-import { DOMAIN, MAINTENANCE_ITEMS } from "./constants.js";
+import { DOMAIN, MAINTENANCE_ITEMS, ICON } from "./constants.js";
 // ---------------------------------------------------------------------------
 // Utility helpers
 // ---------------------------------------------------------------------------
@@ -109,24 +109,6 @@ const stylesPromise = fetch("/vehicle_minder_assets/panel.css")
     console.error("Vehicle Minder: Failed to load styles", error);
     stylesFailed = true;
   });
-
-// ---------------------------------------------------------------------------
-// SVG icons
-// ---------------------------------------------------------------------------
-
-const ICON = {
-  car: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/></svg>`,
-  plus: `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>`,
-  back: `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>`,
-  wrench: `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></svg>`,
-  history: `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>`,
-  speedometer: `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15h2v-6h-2v6zm0-8h2V7h-2v2z"/></svg>`,
-  close: `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>`,
-  info: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>`,
-  warning: `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>`,
-  check: `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>`,
-  trash: `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>`,
-};
 
 // ---------------------------------------------------------------------------
 // Main panel element
@@ -535,7 +517,7 @@ _renderDetailView() {
       <td>${fmtDate(r.date)}</td>
       <td>${this._escape(r.service_type)}</td>
       <td>${fmt(r.mileage)} ${intervalLabelAbrv}</td>
-      <td>$${Number(r.cost).toFixed(2)}</td>
+      <td>${this._fmtMoney(r.cost)}</td>
       <td style="color:var(--secondary-text-color)">${this._escape(r.notes || "")}</td>
     </tr>`
   )
@@ -545,6 +527,8 @@ _renderDetailView() {
       <div class="section-label">
         <span>SERVICE RECORDS</span>
         <div style="display: flex; gap: 8px; margin-left: auto;">
+          <button class="btn btn-secondary btn-sm" data-action="open-modal" data-modal="export_service_records" data-id="${vehicle.vehicle_id}">Export</button>
+          <button class="btn btn-secondary btn-sm" data-action="open-modal" data-modal="service_cost_total" data-id="${vehicle.vehicle_id}">Total Service Costs</button>
           <button class="btn btn-secondary btn-sm" data-action="open-modal" data-modal="update_service" data-id="${vehicle.vehicle_id}"
               data-record-id="${this._selectedServiceRecordId}"  ${!this._selectedServiceRecordId ? "disabled" : ""}> Update Service Record </button>
           <button class="btn btn-primary btn-sm" data-action="open-modal" data-modal="add_service" 
@@ -642,6 +626,20 @@ _renderDetailView() {
       case "add_vehicle":     return this._modalAddVehicle();
       case "add_service":     return this._modalAddService(vehicleId);
       case "update_service":  return this._modalUpdateServiceRecord(vehicleId, recordId);
+      case "service_cost_total": 
+        this._modal = { 
+          type: "service_cost_total",
+          vehicleId: vehicleId,
+          action: "total_cost"
+        }
+      return this._modalServiceCostTotal(vehicleId, "Service Cost Total", "Calculate");
+      case "export_service_records": 
+       this._modal = { 
+          type: "export_service_records",
+          vehicleId: vehicleId,
+          action: "export_csv"
+        }
+      return this._modalServiceCostTotal(vehicleId, "Export Service Records", "Export");
       case "add_maintenance": return this._modalAddMaintenance(vehicleId);
       case "update_mileage":  return this._modalUpdateMileage(vehicleId);
       case "update_hours":    return this._modalUpdateHours(vehicleId);
@@ -761,7 +759,7 @@ _modalAddVehicle() {
       </div>
       <div class="form-row">
         <div class="form-group">
-          <label class="form-label">Cost ($)</label>
+          <label class="form-label">Cost (${this._currencySymbol()})</label>
           <input class="form-input" id="vm-cost" type="number" placeholder="0.00" min="0" step="0.01">
         </div>
       </div>
@@ -871,11 +869,12 @@ _modalUpdateHours(vehicleId) {
 
   _modalUpdateServiceRecord(vehicleID, srID){
     const vehicle = this._fleet[vehicleID];
+    const current_usage = vehicle.use_hours ? vehicle.current_hours : vehicle.current_mileage;
     const currentmiles = vehicle ? vehicle.current_mileage : 0;
     const usage_metric = vehicle.use_hours ? "Hours" : this._distanceLabel;
     const content = `<div class="form-group">
        <label class="form-label"> New ${usage_metric}</label>
-        <input class="form-input" id="sr-new-mileage" type="number" value="${currentmiles}" min="0"></input>
+        <input class="form-input" id="sr-new-usage" type="number" value="${current_usage}" min="0"></input>
       </div>
        <input type="hidden" id="vm-vehicle-id" value="${vehicleID}">
        <input type="hidden" id="vm-service-record-id" value="${srID}">`;
@@ -883,6 +882,50 @@ _modalUpdateHours(vehicleId) {
     return this._modalWrap(`Update Service Record`,content, "Update"
     );
   }
+
+  _modalServiceCostTotal(vehicleId, title, buttonLabel) {
+    const content = `
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">From Date</label>
+          <input class="form-input" id="vm-date-from" type="date">
+        </div>
+        <div class="form-group">
+          <label class="form-label">To Date</label>
+          <input class="form-input" id="vm-date-to" type="date">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Service Type contains</label>
+        <input class="form-input" id="vm-sr-keyword" placeholder="e.g. Oil">
+        <span class="form-hint">Leave any field blank to ignore that filter</span>
+      </div>
+      <div id="vm-cost-result" style="margin-top:12px;font-weight:600"></div>
+      <input type="hidden" id="vm-vehicle-id" value="${vehicleId}">`;
+    return this._modalWrap(title, content, buttonLabel);
+  }
+  /*
+  _modalExportServicRecords(vehicleID){
+     const content = `
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">From Date</label>
+          <input class="form-input" id="vm-date-from" type="date">
+        </div>
+        <div class="form-group">
+          <label class="form-label">To Date</label>
+          <input class="form-input" id="vm-date-to" type="date">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Service Type contains</label>
+        <input class="form-input" id="vm-sr-keyword" placeholder="e.g. Oil">
+        <span class="form-hint">Leave any field blank to ignore that filter</span>
+      </div>
+      <div id="vm-cost-result" style="margin-top:12px;font-weight:600"></div>
+      <input type="hidden" id="vm-vehicle-id" value="${vehicleId}">`;
+    return this._modalWrap("Total Service Costs", content, "Calculate");
+  }*/
 
   _modalDeleteVehicle(vehicleId) {
     const vehicle = this._fleet[vehicleId];
@@ -1023,8 +1066,26 @@ _modalUpdateHours(vehicleId) {
     }
   }
 
-  // ── Service calls ──────────────────────────────────────────────────────────
+  // filter service records
+  _filterServiceRecords(vehicleId, from, to, keyword) {
+    const vehicle = this._fleet[vehicleId];
 
+    if (from && to && from > to) {
+        alert("From Date must be on or before To Date.");
+        return null;
+    }
+
+    return Object.values(vehicle?.service_records || {}).filter((r) => {
+        const d = String(r.date || "").slice(0, 10);
+
+        return (!from || d >= from)
+            && (!to || d <= to)
+            && (!keyword || String(r.service_type || "").toLowerCase().includes(keyword));
+    });
+}
+
+
+  // ── Service calls ──────────────────────────────────────────────────────────
   _submitModal() {
     if (!this._modal) return;
     const { type } = this._modal;
@@ -1033,7 +1094,50 @@ _modalUpdateHours(vehicleId) {
     const val = (id) => { const el = root.getElementById(id); return el ? el.value.trim() : ""; };
 
     try {
+      
       switch (type) {
+        
+        case "service_cost_total":
+        case "export_service_records": {
+          const vehicle = this._fleet[val("vm-vehicle-id")];
+          const vehicleID = vehicle.vehicle_id;
+          const from = val("vm-date-from");
+          const to = val("vm-date-to");
+          const keyword = val("vm-sr-keyword").toLowerCase();
+      
+          if (from && to && from > to) { alert("From Date must be on or before To Date."); return; }
+          
+          const matches = this._filterServiceRecords(vehicleID, from, to, keyword);
+
+         /* const matches = Object.values(vehicle?.service_records || {}).filter((r) => {
+            const d = String(r.date || "").slice(0, 10);
+            return (!from || d >= from)
+              && (!to || d <= to)
+              && (!keyword || String(r.service_type || "").toLowerCase().includes(keyword));
+          });*/
+          
+          if (matches === null) return;
+         if (this._modal.action === "total_cost") {
+            const total = matches.reduce(
+            (sum, r) => sum + (Number(r.cost) || 0), 0
+           );
+
+             const resultEl = root.getElementById("vm-cost-result");
+
+             if (resultEl) {
+                 resultEl.textContent =
+                `${matches.length} record${matches.length === 1 ? "" : "s"} — Total: ${this._fmtMoney(total)}`;
+              }
+             return;
+          }
+
+          if (this._modal.action === "export_csv") {
+           this._exportServiceRecords(vehicle, matches);
+          return;
+        }
+         break;
+
+        }
         case "add_vehicle": {
           const name = val("vm-name");
           const make = val("vm-make");
@@ -1065,6 +1169,9 @@ _modalUpdateHours(vehicleId) {
               return;
           }
           }
+        
+
+
 
 // Construct the payload for the applicable usage metric.
 const usageMetric = useHours
@@ -1169,19 +1276,19 @@ const usageMetric = useHours
         case "update_service": {
           const vehicle_id = val("vm-vehicle-id");
           const vehicle = this._fleet[vehicle_id];
+          const current_usage = vehicle.use_hours ? vehicle.current_hours : vehicle.current_mileage;
           const current = vehicle.current_mileage;
           const record_id = val("vm-service-record-id");
-          const mileage = parseInt(val("sr-new-mileage"), 10);
+          const usage = parseInt(val("sr-new-usage"), 10);
           const usage_metric = vehicle.use_hours ? "Hours" : this._distanceLabel;
  
-          if (isNaN(mileage) || mileage <= 0) {
-             alert("Please enter a valid mileage.");
+          if (isNaN(usage) || usage <= 0) {
+             alert("Please enter a valid usage metric - mileage or hours.");
             return;
             }
           
-          if (mileage > current) {
-              // alert(`Service Record ${usage_metric} cannot be  more than the vehicle's current reading. Update the vehicle  ${usage_metric}
-              //  before updating the service record`);
+          if (usage > current_usage) {
+
                const updateVehicle = confirm(
               `Service Record ${usage_metric} exceeds the vehicle's current reading. Would you like to update the vehicle's current reading?`
                );
@@ -1200,7 +1307,7 @@ const usageMetric = useHours
           this._callService("update_service_record", {
            vehicle_id,
           record_id,
-          mileage
+          usage
            });
           break;
         }
@@ -1233,6 +1340,79 @@ const usageMetric = useHours
     alert(err.message || "The service call failed. Please try again.");
   });
 }
+
+    // export service records
+ _exportServiceRecords(vehicle, matches) {
+  const vehicleName = `${vehicle.name}_${vehicle.make}_${vehicle.model}`
+          .replace(/[^a-z0-9_-]/gi, "_");
+  const filename = `${vehicleName}_Service_Records.csv`;
+
+    
+    const headers = [
+        "Date",
+        "Service",
+        "Mileage",
+        "Cost",
+        "Notes"
+    ];
+
+    const rows = matches.map(r => [
+        r.date,
+        r.service_type,
+        r.mileage,
+        r.cost,
+        r.notes
+    ]);
+
+    const csv = [
+        headers,
+        ...rows
+    ].map(row =>
+        row.map(value =>
+            `"${String(value ?? "").replace(/"/g, '""')}"`
+        ).join(",")
+    ).join("\r\n");
+
+    const blob = new Blob([csv], {
+        type: "text/csv;charset=utf-8;"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = filename;
+    link.click();
+
+    URL.revokeObjectURL(url);
+}
+
+
+  // Format an amount using the Home Assistant configured currency and language.
+  _fmtMoney(amount) {
+    const n = Number(amount) || 0;
+    try {
+      return new Intl.NumberFormat(this._hass?.locale?.language, {
+        style: "currency",
+        currency: this._hass?.config?.currency || "USD",
+      }).format(n);
+    } catch (e) {
+      return n.toFixed(2);
+    }
+  }
+
+  _currencySymbol() {
+    try {
+      const parts = new Intl.NumberFormat(this._hass?.locale?.language, {
+        style: "currency",
+        currency: this._hass?.config?.currency || "USD",
+      }).formatToParts(0);
+      return parts.find((p) => p.type === "currency")?.value || "$";
+    } catch (e) {
+      return "$";
+    }
+  }
+
   _escape(str) {
     return String(str ?? "")
       .replace(/&/g, "&amp;")
@@ -1241,5 +1421,6 @@ const usageMetric = useHours
       .replace(/"/g, "&quot;");
   }
 }
+
 
 customElements.define("vehicle-minder-panel", VehicleMinderPanel);

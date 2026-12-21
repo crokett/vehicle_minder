@@ -185,23 +185,29 @@ async def async_setup_entry(
     async def handle_update_service_record(call):
         vehicle_id = call.data["vehicle_id"]
         record_id = call.data["record_id"]
-        mileage = call.data["mileage"]
-   
+       
         if vehicle_id not in fleet:
                 raise ValueError(f"Vehicle '{vehicle_id}' not found")
         vehicle = fleet.get(vehicle_id)
         record = vehicle.service_records.get(record_id)
         if record is None:
             raise HomeAssistantError(f"Service record {record_id} not found.")
+        
+        if "usage" in call.data and call.data["usage"] != 0:
+            record.mileage= call.data["usage"]
+        
+        if "cost" in call.data and call.data["cost"] != 0:
+            record.cost = call.data["cost"]
+        
+        if "notes" in call.data and call.data["notes"].strip():
+           record.notes = call.data["notes"]
 
-        record.mileage = mileage
+        await store.async_save(fleet)
 
-    await store.async_save(fleet)
-
-    runtime = hass.data[DOMAIN][entry.entry_id]
-    entity = runtime["entities"].get(vehicle_id)
-    if entity:
-        entity.async_write_ha_state()
+        runtime = hass.data[DOMAIN][entry.entry_id]
+        entity = runtime["entities"].get(vehicle_id)
+        if entity:
+            entity.async_write_ha_state()
 
     hass.services.async_register(
     DOMAIN,
@@ -210,7 +216,12 @@ async def async_setup_entry(
     schema=vol.Schema({
         vol.Required("vehicle_id"): str,
         vol.Required("record_id"): str,
-        vol.Required("mileage"): vol.All(vol.Coerce(int), vol.Range(min=1)),
+        vol.Optional("usage"): vol.All(vol.Coerce(int), vol.Range(min=1)),
+        vol.Optional("notes"): str,
+        vol.Optional("cost"): vol.All(
+            vol.Coerce(float),
+            vol.Range(min=0),
+        ),
     }),
 )
     # --- Service: set_mileage ---
